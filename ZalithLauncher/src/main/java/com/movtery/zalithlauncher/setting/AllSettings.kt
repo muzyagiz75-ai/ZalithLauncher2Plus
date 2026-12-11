@@ -72,6 +72,23 @@ object AllSettings : SettingsRegistry() {
     val resolutionRatio = intSetting("resolutionRatio", 70, 25..300)
 
     /**
+     * 自定义分辨率（直接输入宽、高）
+     */
+    val customResolutionEnabled = boolSetting("customResolutionEnabled", false)
+    val customResolutionWidth = intSetting("customResolutionWidth", 1280, 320..8000)
+    val customResolutionHeight = intSetting("customResolutionHeight", 720, 320..8000)
+
+    /**
+     * 拉伸：开启时直接使用输入的宽高并拉伸铺满屏幕；关闭时保持屏幕比例，宽高仅作为上限
+     */
+    val customResolutionStretched = boolSetting("customResolutionStretched", false)
+
+    /**
+     * 游戏中显示录屏快捷按钮
+     */
+    val recorderButton = boolSetting("recorderButton", false)
+
+    /**
      * 游戏页面全屏化
      */
     val gameFullScreen = boolSetting("gameFullScreen", true)

@@ -18,6 +18,12 @@
 
 package com.movtery.zalithlauncher.ui.screens.game
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import com.movtery.zalithlauncher.utils.GameWindowScale
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -619,6 +625,21 @@ fun GameScreen(
         }
     }
 
+    // Menüdeki "Kaydı başlat" ve ekrandaki kayıt düğmesi aynı akışı kullanır.
+    val startRecordingFlow: () -> Unit = {
+        if (recordingState == RecordingState.IDLE) {
+            val hasAudio = ContextCompat.checkSelfPermission(
+                context, Manifest.permission.RECORD_AUDIO
+            ) == PackageManager.PERMISSION_GRANTED
+            pendingStartRecording = true
+            if (hasAudio) {
+                launchProjectionConsent()
+            } else {
+                requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
+            }
+        }
+    }
+
     BoxWithConstraints(
         modifier = Modifier.fillMaxSize()
     ) {
@@ -756,17 +777,7 @@ fun GameScreen(
             },
             onStartRecording = {
                 viewModel.gameMenuState = MenuState.HIDE
-                if (recordingState == RecordingState.IDLE) {
-                    val hasAudio = ContextCompat.checkSelfPermission(
-                        context, Manifest.permission.RECORD_AUDIO
-                    ) == PackageManager.PERMISSION_GRANTED
-                    pendingStartRecording = true
-                    if (hasAudio) {
-                        launchProjectionConsent()
-                    } else {
-                        requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
-                    }
-                }
+                startRecordingFlow()
             },
             onSendKeycode = { viewModel.sendKeycodeState = SendKeycodeState.ShowDialog },
             onReplacementControl = { viewModel.replacementControlState = ReplacementControlState.Show },
@@ -852,6 +863,26 @@ fun GameScreen(
                     onToggleMic = { GameRecorder.toggleMicrophone() }
                 )
             }
+        }
+
+        //ekrandaki kayıt düğmesi (menüden açılıp kapatılır)
+        if (AllSettings.recorderButton.state && !viewModel.isEditingLayout) {
+            val isRecordingActive = recordingState == RecordingState.RECORDING ||
+                    recordingState == RecordingState.PAUSED
+            RecordQuickButton(
+                isRecording = isRecordingActive,
+                onClick = {
+                    if (isRecordingActive) {
+                        GameRecorder.stopAndSave(context)
+                        eventViewModel.sendToast(
+                            androidText(R.string.recorder_saved),
+                            android.widget.Toast.LENGTH_SHORT
+                        )
+                    } else {
+                        startRecordingFlow()
+                    }
+                }
+            )
         }
     }
 
@@ -1016,7 +1047,7 @@ private fun MouseControlLayout(
             onMouse = onMouseMoved,
             gamepadViewModel = gamepadViewModel,
             onTap = { position ->
-                CallbackBridge.putMouseEventWithCoords(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), position.x.sumPosition(), position.y.sumPosition())
+                CallbackBridge.putMouseEventWithCoords(LwjglGlfwKeycode.GLFW_MOUSE_BUTTON_LEFT.toInt(), position.x.sumPositionX(), position.y.sumPositionY())
             },
             onCapturedTap = {
                 if (AllSettings.gestureControl.state) {
@@ -1063,9 +1094,41 @@ private fun MouseControlLayout(
 }
 
 private fun Offset.sendPosition() {
-    CallbackBridge.sendCursorPos(x.sumPosition(), y.sumPosition())
+    CallbackBridge.sendCursorPos(x.sumPositionX(), y.sumPositionY())
 }
 
-private fun Float.sumPosition(): Float {
-    return (this * (AllSettings.resolutionRatio.state / 100f))
+private fun Float.sumPositionX(): Float {
+    return this * GameWindowScale.x()
+}
+
+private fun Float.sumPositionY(): Float {
+    return this * GameWindowScale.y()
+}
+
+/**
+ * Oyun içinde, menüden açılıp kapatılan tek dokunuşluk kayıt düğmesi.
+ */
+@Composable
+private fun BoxScope.RecordQuickButton(
+    isRecording: Boolean,
+    onClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .align(Alignment.TopEnd)
+            .padding(top = 12.dp, end = 12.dp)
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(Color(0xB3000000))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            painter = painterResource(
+                if (isRecording) R.drawable.ic_stop_filled else R.drawable.ic_fiber_manual_record
+            ),
+            contentDescription = null,
+            tint = Color(0xFFE53935)
+        )
+    }
 }

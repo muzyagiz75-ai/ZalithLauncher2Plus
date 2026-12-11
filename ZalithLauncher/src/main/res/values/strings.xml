@@ -1682,4 +1682,10 @@
     <string name="settings_renderer_frame_generation_title">Frame Generation (experimental)</string>
     <string name="settings_renderer_frame_generation_summary">The setting is saved, but frame generation itself is not implemented yet, so it has no effect on performance</string>
     <string name="game_menu_option_frame_generation_multiplier">Frame Generation multiplier</string>
+    <string name="game_menu_option_custom_resolution">Custom resolution</string>
+    <string name="game_menu_option_resolution_width">Width</string>
+    <string name="game_menu_option_resolution_height">Height</string>
+    <string name="game_menu_option_resolution_apply">Apply resolution</string>
+    <string name="game_menu_option_resolution_stretched">Stretched (fill the screen)</string>
+    <string name="game_menu_option_record_button">Record button</string>
 </resources>

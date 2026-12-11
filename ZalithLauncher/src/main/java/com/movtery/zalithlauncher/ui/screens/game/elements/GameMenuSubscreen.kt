@@ -18,6 +18,13 @@
 
 package com.movtery.zalithlauncher.ui.screens.game.elements
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.KeyboardType
 import android.content.Context
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -365,6 +372,53 @@ private fun GameActionContent(
                 suffix = "%",
                 color = color,
                 contentColor = contentColor,
+            )
+        }
+        //özel çözünürlük
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_custom_resolution),
+                switch = AllSettings.customResolutionEnabled.state,
+                onSwitch = {
+                    AllSettings.customResolutionEnabled.save(it)
+                    onRefreshWindowSize()
+                },
+                color = color,
+                contentColor = contentColor
+            )
+        }
+        if (AllSettings.customResolutionEnabled.state) {
+            item {
+                CustomResolutionInput(
+                    color = color,
+                    contentColor = contentColor,
+                    onApply = onRefreshWindowSize
+                )
+            }
+            item {
+                MenuSwitchButton(
+                    modifier = Modifier.fillMaxWidth(),
+                    text = stringResource(R.string.game_menu_option_resolution_stretched),
+                    switch = AllSettings.customResolutionStretched.state,
+                    onSwitch = {
+                        AllSettings.customResolutionStretched.save(it)
+                        onRefreshWindowSize()
+                    },
+                    color = color,
+                    contentColor = contentColor
+                )
+            }
+        }
+        //ekran kaydı: kayıt düğmesi
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.game_menu_option_record_button),
+                switch = AllSettings.recorderButton.state,
+                onSwitch = { AllSettings.recorderButton.save(it) },
+                color = color,
+                contentColor = contentColor
             )
         }
     }
@@ -1042,5 +1096,59 @@ private fun ControlGyroscope(
                 enabled = isGyroscopeAvailable && AllSettings.gyroscopeControl.state
             )
         }
+    }
+}
+
+
+/**
+ * Genişlik / yükseklik kutuları ve "Uygula" düğmesi.
+ */
+@Composable
+private fun CustomResolutionInput(
+    color: Color,
+    contentColor: Color,
+    onApply: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var widthText by remember { mutableStateOf(AllSettings.customResolutionWidth.getValue().toString()) }
+    var heightText by remember { mutableStateOf(AllSettings.customResolutionHeight.getValue().toString()) }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = widthText,
+                onValueChange = { widthText = it.filter(Char::isDigit).take(5) },
+                label = { Text(stringResource(R.string.game_menu_option_resolution_width)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+            OutlinedTextField(
+                modifier = Modifier.weight(1f),
+                value = heightText,
+                onValueChange = { heightText = it.filter(Char::isDigit).take(5) },
+                label = { Text(stringResource(R.string.game_menu_option_resolution_height)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
+            )
+        }
+        MenuTextButton(
+            modifier = Modifier.fillMaxWidth(),
+            text = stringResource(R.string.game_menu_option_resolution_apply),
+            color = color,
+            contentColor = contentColor,
+            onClick = {
+                val w = (widthText.toIntOrNull() ?: AllSettings.customResolutionWidth.getValue()).coerceIn(320, 8000)
+                val h = (heightText.toIntOrNull() ?: AllSettings.customResolutionHeight.getValue()).coerceIn(320, 8000)
+                widthText = w.toString()
+                heightText = h.toString()
+                AllSettings.customResolutionWidth.save(w)
+                AllSettings.customResolutionHeight.save(h)
+                onApply()
+            }
+        )
     }
 }

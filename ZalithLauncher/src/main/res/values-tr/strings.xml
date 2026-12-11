@@ -1600,4 +1600,10 @@
     <string name="settings_renderer_frame_generation_title">Frame Generation (deneysel)</string>
     <string name="settings_renderer_frame_generation_summary">Ayar kaydedilir ama kare üretimi henüz yazılmadı, performansa etkisi yok</string>
     <string name="game_menu_option_frame_generation_multiplier">Frame Generation çarpanı</string>
+    <string name="game_menu_option_custom_resolution">Özel çözünürlük</string>
+    <string name="game_menu_option_resolution_width">Genişlik</string>
+    <string name="game_menu_option_resolution_height">Yükseklik</string>
+    <string name="game_menu_option_resolution_apply">Çözünürlüğü uygula</string>
+    <string name="game_menu_option_resolution_stretched">Gerilmiş (ekranı doldur)</string>
+    <string name="game_menu_option_record_button">Kayıt düğmesi</string>
 </resources>

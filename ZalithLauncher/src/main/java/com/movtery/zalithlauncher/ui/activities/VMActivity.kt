@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.activities
 
+import com.movtery.zalithlauncher.utils.GameWindowScale
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
@@ -571,17 +572,14 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
     private fun refreshWindowSize(
         screenSize: IntSize
     ): IntSize {
-        fun getDisplayPixels(pixels: Int): Int {
-            return withHandler {
-                when (type) {
-                    HandlerType.GAME -> getDisplayFriendlyRes(pixels, AllSettings.resolutionRatio.getValue().toFloat() / 100f)
-                    HandlerType.JVM -> getDisplayFriendlyRes(pixels, 0.8f)
-                }
+        val windowSize = withHandler {
+            when (type) {
+                HandlerType.GAME -> GameWindowScale.compute(screenSize.width, screenSize.height)
+                HandlerType.JVM -> getDisplayFriendlyRes(screenSize.width, 0.8f) to getDisplayFriendlyRes(screenSize.height, 0.8f)
             }
         }
-
-        val windowWidth = getDisplayPixels(screenSize.width)
-        val windowHeight = getDisplayPixels(screenSize.height)
+        val windowWidth = windowSize.first
+        val windowHeight = windowSize.second
         applySizeToSurface?.invoke(windowWidth, windowHeight)
         ZLBridgeStates.onWindowChange()
         CallbackBridge.sendUpdateWindowSize(windowWidth, windowHeight)

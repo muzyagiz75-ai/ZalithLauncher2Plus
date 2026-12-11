@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.control
 
+import com.movtery.zalithlauncher.utils.GameWindowScale
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -156,8 +157,8 @@ fun BoxScope.MinecraftHotbar(
                 resolutionRatio, windowChangeKey
             ) {
                 val guiScale = getMCGuiScale(
-                    width = (screenSize.width * resolutionRatio / 100f).toInt(),
-                    height = (screenSize.height * resolutionRatio / 100f).toInt()
+                    width = (screenSize.width * GameWindowScale.x()).toInt(),
+                    height = (screenSize.height * GameWindowScale.y()).toInt()
                 )
                 val slotSize = guiScale * 20
 
