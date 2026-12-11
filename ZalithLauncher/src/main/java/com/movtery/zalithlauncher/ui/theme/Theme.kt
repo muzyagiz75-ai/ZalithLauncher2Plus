@@ -592,10 +592,23 @@ private fun customDark(
     color: Color,
     style: PaletteStyle,
 ): ColorScheme {
+    // OneClient tarzı: nötr, neredeyse siyah yüzeyler; vurgu rengi kullanıcının seçtiği renk
     return dynamicColorScheme(
         primary = color,
         isDark = true,
         style = style,
+    ).copy(
+        background = Color(0xFF0D0F12),
+        surface = Color(0xFF0D0F12),
+        surfaceDim = Color(0xFF0A0C0F),
+        surfaceBright = Color(0xFF232831),
+        surfaceVariant = Color(0xFF1C2027),
+        surfaceContainerLowest = Color(0xFF0A0C0F),
+        surfaceContainerLow = Color(0xFF13161A),
+        surfaceContainer = Color(0xFF15181D),
+        surfaceContainerHigh = Color(0xFF1C2027),
+        surfaceContainerHighest = Color(0xFF232831),
+        outlineVariant = Color(0xFF262B34),
     )
 }
 

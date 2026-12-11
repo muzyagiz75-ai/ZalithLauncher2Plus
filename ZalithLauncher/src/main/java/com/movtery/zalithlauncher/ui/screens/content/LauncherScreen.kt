@@ -114,6 +114,7 @@ import com.movtery.zalithlauncher.ui.screens.content.elements.AccountAvatar
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.AboutDialog
 import com.movtery.zalithlauncher.ui.screens.content.elements.SideBar
+import com.movtery.zalithlauncher.ui.screens.content.elements.VersionCardGrid
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.game.elements.PerformanceSettingsDialog
 import com.movtery.zalithlauncher.ui.screens.game.elements.PerformanceSettingsOperation
@@ -276,12 +277,10 @@ private fun ContentMenu(
             }
         }
 
-        // Stats grid fills remaining space — no scroll
-        StatsGrid(
+        // Sürüm kartları ızgarası kalan alanı doldurur
+        VersionCardGrid(
             modifier = Modifier.weight(1f),
-            onNavigateToStats = onNavigateToStats,
-            onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
-            onNavigateToLog = onNavigateToLog
+            onNavigateToStats = onNavigateToStats
         )
 
         // Home page content below (only shown when configured)
