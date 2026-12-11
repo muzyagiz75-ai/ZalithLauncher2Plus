@@ -1593,4 +1593,8 @@
     <string name="home_versions_title">Sürümler</string>
     <string name="home_versions_subtitle">Oynamak istediğin sürümü seç</string>
     <string name="home_stats_card">İstatistikler</string>
+    <string name="settings_recorder_game_audio_title">Oyun sesini kaydet</string>
+    <string name="settings_recorder_game_audio_summary">Ekran kayıtlarına oyunun sesini ekle</string>
+    <string name="settings_recorder_microphone_title">Sesimi kaydet</string>
+    <string name="settings_recorder_microphone_summary">Kayıt başlayınca mikrofonu otomatik aç. Kayıt sırasında yine açıp kapatabilirsin</string>
 </resources>

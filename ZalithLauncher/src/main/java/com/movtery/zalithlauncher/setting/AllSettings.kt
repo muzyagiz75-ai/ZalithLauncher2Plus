@@ -77,6 +77,16 @@ object AllSettings : SettingsRegistry() {
     val gameFullScreen = boolSetting("gameFullScreen", true)
 
     /**
+     * 录屏时录制游戏声音
+     */
+    val recorderGameAudio = boolSetting("recorderGameAudio", true)
+
+    /**
+     * 录屏开始时自动开启麦克风（录制我们自己的声音）
+     */
+    val recorderMicrophone = boolSetting("recorderMicrophone", false)
+
+    /**
      * 使用 SurfaceView 渲染
      */
     val useSurfaceView = boolSetting("useSurfaceView", false)

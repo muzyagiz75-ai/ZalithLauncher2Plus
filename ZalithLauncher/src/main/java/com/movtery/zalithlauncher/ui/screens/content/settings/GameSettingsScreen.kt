@@ -123,6 +123,30 @@ fun GameSettingsScreen(
                         .fillMaxWidth()
                         .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
                 ) {
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Top,
+                        unit = AllSettings.recorderGameAudio,
+                        title = stringResource(R.string.settings_recorder_game_audio_title),
+                        summary = stringResource(R.string.settings_recorder_game_audio_summary)
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Bottom,
+                        unit = AllSettings.recorderMicrophone,
+                        title = stringResource(R.string.settings_recorder_microphone_title),
+                        summary = stringResource(R.string.settings_recorder_microphone_summary)
+                    )
+                }
+            }
+
+            AnimatedItem(scope) { yOffset ->
+                SettingsCardColumn(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .offset { IntOffset(x = 0, y = yOffset.roundToPx()) }
+                ) {
                     val runtimes = remember { RuntimesManager.getRuntimes() }
 
                     if (runtimes.isNotEmpty()) {

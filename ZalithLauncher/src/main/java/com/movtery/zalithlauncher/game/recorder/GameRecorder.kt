@@ -40,6 +40,7 @@ import android.util.Log
 import android.view.PixelCopy
 import android.view.SurfaceView
 import android.view.TextureView
+import com.movtery.zalithlauncher.setting.AllSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -231,6 +232,11 @@ object GameRecorder {
                 scheduleNextFrame()
 
                 playRecordingStartSound()
+
+                // Ayarlarda açıksa mikrofonu kayıt başlar başlamaz aç
+                if (AllSettings.recorderMicrophone.getValue()) {
+                    enableMicrophone()
+                }
 
                 Log.i(TAG, "Recording started ${w}x${h} — audio via AudioPlaybackCapture")
             } catch (e: Exception) {
@@ -448,6 +454,11 @@ object GameRecorder {
 
                     val read = ar.read(pcmBuf, 0, chunkSize)
                     if (read <= 0) continue
+
+                    // Oyun sesi kapalıysa zamanlamayı bozmadan sessizlik yaz
+                    if (!AllSettings.recorderGameAudio.getValue()) {
+                        java.util.Arrays.fill(pcmBuf, 0, read, 0.toByte())
+                    }
 
                     if (_micEnabled.value) {
                         val mar = micAudioRecord

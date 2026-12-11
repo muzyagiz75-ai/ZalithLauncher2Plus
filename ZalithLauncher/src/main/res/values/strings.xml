@@ -1675,4 +1675,8 @@
     <string name="home_versions_title">Versions</string>
     <string name="home_versions_subtitle">Pick the version you want to play</string>
     <string name="home_stats_card">Statistics</string>
+    <string name="settings_recorder_game_audio_title">Record game sound</string>
+    <string name="settings_recorder_game_audio_summary">Include the game&apos;s audio in screen recordings</string>
+    <string name="settings_recorder_microphone_title">Record my voice</string>
+    <string name="settings_recorder_microphone_summary">Turn the microphone on automatically when a recording starts. You can still toggle it during recording</string>
 </resources>
