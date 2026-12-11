@@ -117,6 +117,11 @@ object AllSettings : SettingsRegistry() {
     val frameGeneration = boolSetting("frameGeneration", false)
 
     /**
+     * 帧生成倍率（2x - 4x）
+     */
+    val frameGenerationMultiplier = intSetting("frameGenerationMultiplier", 2, 2..4)
+
+    /**
      * 启用帧率上限
      */
     val fpsLimitEnabled = boolSetting("fpsLimitEnabled", false)

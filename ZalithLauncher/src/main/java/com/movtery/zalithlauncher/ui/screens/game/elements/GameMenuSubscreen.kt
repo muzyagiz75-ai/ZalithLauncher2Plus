@@ -493,6 +493,32 @@ private fun ControlOverview(
                 )
             }
         }
+        //帧生成
+        item {
+            MenuSwitchButton(
+                modifier = Modifier.fillMaxWidth(),
+                text = stringResource(R.string.settings_renderer_frame_generation_title),
+                switch = AllSettings.frameGeneration.state,
+                onSwitch = { AllSettings.frameGeneration.save(it) },
+                color = color,
+                contentColor = contentColor
+            )
+        }
+        if (AllSettings.frameGeneration.state) {
+            item {
+                MenuSliderLayout(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.game_menu_option_frame_generation_multiplier),
+                    value = AllSettings.frameGenerationMultiplier.state,
+                    valueRange = AllSettings.frameGenerationMultiplier.floatRange,
+                    onValueChange = { AllSettings.frameGenerationMultiplier.updateState(it) },
+                    onValueChangeFinished = { AllSettings.frameGenerationMultiplier.save(it) },
+                    suffix = "x",
+                    color = color,
+                    contentColor = contentColor,
+                )
+            }
+        }
         //加载时隐藏控制布局
         item {
             MenuSwitchButton(

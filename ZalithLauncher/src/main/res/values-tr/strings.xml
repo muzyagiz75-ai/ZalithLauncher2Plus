@@ -1599,4 +1599,5 @@
     <string name="settings_recorder_microphone_summary">Kayıt başlayınca mikrofonu otomatik aç. Kayıt sırasında yine açıp kapatabilirsin</string>
     <string name="settings_renderer_frame_generation_title">Frame Generation (deneysel)</string>
     <string name="settings_renderer_frame_generation_summary">Ayar kaydedilir ama kare üretimi henüz yazılmadı, performansa etkisi yok</string>
+    <string name="game_menu_option_frame_generation_multiplier">Frame Generation çarpanı</string>
 </resources>
