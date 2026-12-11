@@ -1688,4 +1688,7 @@
     <string name="game_menu_option_resolution_apply">Apply resolution</string>
     <string name="game_menu_option_resolution_stretched">Stretched (fill the screen)</string>
     <string name="game_menu_option_record_button">Record button</string>
+    <string name="versions_overview_fps_boost">FPS Boost</string>
+    <string name="versions_overview_fps_boost_started">Installing performance mods (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix). Follow progress in the task menu.</string>
+    <string name="versions_overview_fps_boost_need_fabric">FPS Boost needs a Fabric version</string>
 </resources>

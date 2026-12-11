@@ -1606,4 +1606,7 @@
     <string name="game_menu_option_resolution_apply">Çözünürlüğü uygula</string>
     <string name="game_menu_option_resolution_stretched">Gerilmiş (ekranı doldur)</string>
     <string name="game_menu_option_record_button">Kayıt düğmesi</string>
+    <string name="versions_overview_fps_boost">FPS Boost</string>
+    <string name="versions_overview_fps_boost_started">Performans modları kuruluyor (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix). İlerlemeyi görev menüsünden takip edebilirsin.</string>
+    <string name="versions_overview_fps_boost_need_fabric">FPS Boost için Fabric sürümü gerekir</string>
 </resources>

@@ -18,6 +18,11 @@
 
 package com.movtery.zalithlauncher.ui.screens.content.versions
 
+import com.movtery.zalithlauncher.viewmodel.sendToast
+import android.widget.Toast
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.movtery.zalithlauncher.game.download.assets.FpsBoost
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -109,6 +114,7 @@ fun VersionOverViewScreen(
         var refreshVersionIcon by remember { mutableIntStateOf(0) }
 
         val context = LocalContext.current
+        val coroutineScope = rememberCoroutineScope()
         var iconFileExists by remember { mutableStateOf(VersionsManager.getVersionIconFile(version).exists()) }
 
         var versionsOperation by remember { mutableStateOf<VersionsOperation>(VersionsOperation.None) }
@@ -174,6 +180,22 @@ fun VersionOverViewScreen(
             AnimatedItem(scope) { yOffset ->
                 VersionQuickActions(
                     modifier = Modifier.offset { IntOffset(x = 0, y = yOffset.roundToPx()) },
+                    onFpsBoost = {
+                        if (!FpsBoost.isSupported(version)) {
+                            eventViewModel.sendToast(
+                                androidText(R.string.versions_overview_fps_boost_need_fabric),
+                                Toast.LENGTH_LONG
+                            )
+                        } else {
+                            eventViewModel.sendToast(
+                                androidText(R.string.versions_overview_fps_boost_started),
+                                Toast.LENGTH_SHORT
+                            )
+                            coroutineScope.launch(Dispatchers.IO) {
+                                FpsBoost.install(context, version, submitError)
+                            }
+                        }
+                    },
                     accessFolder = { path ->
                         val folder = if (path.isEmpty()) {
                             version.getGameDir()
@@ -376,6 +398,7 @@ private fun VersionManagementLayout(
 @Composable
 private fun VersionQuickActions(
     modifier: Modifier = Modifier,
+    onFpsBoost: () -> Unit = {},
     accessFolder: (folderName: String) -> Unit = {}
 ) {
     VersionChunkBackground(
@@ -396,6 +419,14 @@ private fun VersionQuickActions(
             )
 
             FlowRow {
+                OutlinedButton(
+                    modifier = Modifier.padding(end = 12.dp),
+                    onClick = onFpsBoost
+                ) {
+                    Text(
+                        text = stringResource(R.string.versions_overview_fps_boost)
+                    )
+                }
                 OutlinedButton(
                     modifier = Modifier.padding(end = 12.dp),
                     onClick = { accessFolder("") }
