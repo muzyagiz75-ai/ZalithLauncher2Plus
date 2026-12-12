@@ -241,9 +241,38 @@ fun MainScreen(
                 },
             )
 
+            Row(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            SideNavRail(
+                modifier = Modifier.fillMaxHeight(),
+                mainScreenKey = mainScreenKey,
+                toDownloadScreen = { screenBackStackModel.navigateToDownload() },
+                toFileManagerScreen = {
+                    screenBackStackModel.mainScreen.navigateTo(
+                        screenKey = NormalNavKey.BuiltInFileManager()
+                    )
+                },
+                toMultiplayerScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Multiplayer
+                    )
+                },
+                toRecordingsScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = NormalNavKey.Recordings
+                    )
+                },
+                toSettingsScreen = {
+                    screenBackStackModel.mainScreen.removeAndNavigateTo(
+                        removes = screenBackStackModel.clearBeforeNavKeys,
+                        screenKey = screenBackStackModel.settingsScreen
+                    )
+                },
+            )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
+                    .fillMaxHeight()
                     .weight(1f)
             ) {
                 NavigationUI(
@@ -266,6 +295,7 @@ fun MainScreen(
                 ) {
                     changeTasksExpandedState()
                 }
+            }
             }
         }
     }
@@ -446,52 +476,71 @@ private fun <E: TitledNavKey> TopBar(
                         )
                     }
                 }
-
-                TopBarRailItem(
-                    selected = inRecordingsScreen,
-                    painter = painterResource(R.drawable.ic_videocam_filled),
-                    text = stringResource(R.string.page_title_recordings),
-                    onClick = {
-                        if (!inRecordingsScreen) toRecordingsScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inFileManagerScreen,
-                    painter = painterResource(R.drawable.ic_folder_filled),
-                    text = stringResource(R.string.page_title_file_manager),
-                    onClick = {
-                        if (!inFileManagerScreen) toFileManagerScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inMultiplayerScreen,
-                    painter = painterResource(R.drawable.ic_group_filled),
-                    text = stringResource(R.string.terracotta),
-                    onClick = {
-                        if (!inMultiplayerScreen) toMultiplayerScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inDownloadScreen,
-                    painter = painterResource(R.drawable.ic_download_2_filled),
-                    text = stringResource(R.string.generic_download),
-                    onClick = {
-                        if (!inDownloadScreen) toDownloadScreen()
-                    },
-                )
-
-                TopBarRailItem(
-                    selected = inSettingsScreen,
-                    painter = painterResource(R.drawable.ic_settings_filled),
-                    text = stringResource(R.string.generic_setting),
-                    onClick = {
-                        if (!inSettingsScreen) toSettingsScreen()
-                    },
-                )
             }
+        }
+    }
+}
+
+@Composable
+private fun <E: TitledNavKey> SideNavRail(
+    mainScreenKey: E?,
+    toDownloadScreen: () -> Unit,
+    toFileManagerScreen: () -> Unit,
+    toMultiplayerScreen: () -> Unit,
+    toRecordingsScreen: () -> Unit,
+    toSettingsScreen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val inDownload = mainScreenKey is NestedNavKey.Download
+    val inFiles = mainScreenKey is NormalNavKey.BuiltInFileManager
+    val inMultiplayer = mainScreenKey is NormalNavKey.Multiplayer
+    val inRecordings = mainScreenKey is NormalNavKey.Recordings
+    val inSettings = mainScreenKey is NestedNavKey.Settings
+
+    Column(
+        modifier = modifier
+            .width(76.dp)
+            .padding(start = 8.dp, bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        SideNavItem(inDownload, painterResource(R.drawable.ic_download_2_filled), stringResource(R.string.generic_download), toDownloadScreen)
+        SideNavItem(inFiles, painterResource(R.drawable.ic_folder_filled), stringResource(R.string.page_title_file_manager), toFileManagerScreen)
+        SideNavItem(inMultiplayer, painterResource(R.drawable.ic_group_filled), stringResource(R.string.terracotta), toMultiplayerScreen)
+        SideNavItem(inRecordings, painterResource(R.drawable.ic_videocam_filled), stringResource(R.string.page_title_recordings), toRecordingsScreen)
+        Spacer(modifier = Modifier.weight(1f))
+        SideNavItem(inSettings, painterResource(R.drawable.ic_settings_filled), stringResource(R.string.generic_setting), toSettingsScreen)
+    }
+}
+
+@Composable
+private fun SideNavItem(
+    selected: Boolean,
+    icon: Painter,
+    label: String,
+    onClick: () -> Unit,
+) {
+    Surface(
+        onClick = { if (!selected) onClick() },
+        shape = MaterialTheme.shapes.large,
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+        else Color.White.copy(alpha = 0.06f),
+        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+        else MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(
+            modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Icon(modifier = Modifier.size(22.dp), painter = icon, contentDescription = label)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
         }
     }
 }
