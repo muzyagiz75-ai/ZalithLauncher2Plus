@@ -168,7 +168,7 @@ fun VersionCard(
     val borderStroke = if (selected) {
         BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
     } else {
-        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        BorderStroke(1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim)
     }
 
     Box(
@@ -193,9 +193,14 @@ fun VersionCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
+                .background(com.movtery.zalithlauncher.ui.components.GlassFill)
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Transparent, Color(0xCC000000))
+                        colors = listOf(Color.Transparent, Color(0xAA000000))
                     )
                 )
         )
@@ -239,7 +244,8 @@ fun VersionCard(
                     .align(Alignment.TopStart)
                     .padding(10.dp)
                     .clip(RoundedCornerShape(99.dp))
-                    .background(Color(0x8C000000))
+                    .background(Color(0x40FFFFFF))
+                    .border(1.dp, com.movtery.zalithlauncher.ui.components.GlassRim, RoundedCornerShape(99.dp))
                     .padding(horizontal = 8.dp, vertical = 3.dp)
             )
         }

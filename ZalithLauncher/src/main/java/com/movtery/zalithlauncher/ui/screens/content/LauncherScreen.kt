@@ -380,18 +380,18 @@ private fun LauncherTab(
     label: String,
     onClick: () -> Unit
 ) {
-    val container = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
+    val container = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.70f)
+    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f)
     val content = if (selected) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onSurface
 
     Surface(
         onClick = onClick,
-        shape = MaterialTheme.shapes.large,
+        shape = androidx.compose.foundation.shape.CircleShape,
         color = container,
-        contentColor = content,
+        contentColor = androidx.compose.ui.graphics.Color.White,
         border = androidx.compose.foundation.BorderStroke(
-            1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+            1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim
         )
     ) {
         Row(

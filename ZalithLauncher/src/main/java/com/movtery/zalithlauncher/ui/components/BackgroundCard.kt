@@ -55,7 +55,7 @@ fun BackgroundCard(
     ),
     elevation: CardElevation = CardDefaults.cardElevation(),
     blur: Int = AllSettings.backgroundBlur.state,
-    border: BorderStroke? = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+    border: BorderStroke? = BorderStroke(1.2.dp, GlassRim),
     content: @Composable ColumnScope.() -> Unit
 ) {
     Card(
@@ -88,7 +88,7 @@ fun BackgroundCard(
     ),
     elevation: CardElevation = CardDefaults.cardElevation(),
     blur: Int = AllSettings.backgroundBlur.state,
-    border: BorderStroke? = BorderStroke(1.dp, Color.White.copy(alpha = 0.14f)),
+    border: BorderStroke? = BorderStroke(1.2.dp, GlassRim),
     onClick: () -> Unit,
     enabled: Boolean = true,
     content: @Composable @UiComposable ColumnScope.() -> Unit

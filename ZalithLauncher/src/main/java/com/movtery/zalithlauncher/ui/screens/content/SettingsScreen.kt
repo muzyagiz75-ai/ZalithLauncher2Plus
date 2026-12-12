@@ -165,11 +165,13 @@ private fun TabMenu(
             val selected = settingsScreenKey == item.key
             androidx.compose.material3.Surface(
                 onClick = { navigateTo(item.key) },
-                shape = MaterialTheme.shapes.large,
-                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-                else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f),
-                contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
-                else MaterialTheme.colorScheme.onSurface,
+                shape = androidx.compose.foundation.shape.CircleShape,
+                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.70f)
+                else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.12f),
+                contentColor = androidx.compose.ui.graphics.Color.White,
+                border = androidx.compose.foundation.BorderStroke(
+                    1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim
+                ),
                 modifier = Modifier.width(150.dp)
             ) {
                 Row(

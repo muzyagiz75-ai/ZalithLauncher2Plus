@@ -114,6 +114,8 @@ import com.movtery.zalithlauncher.ui.screens.content.navigateToDownload
 import com.movtery.zalithlauncher.ui.screens.navigateTo
 import com.movtery.zalithlauncher.ui.screens.onBack
 import com.movtery.zalithlauncher.ui.screens.rememberTransitionSpec
+import com.movtery.zalithlauncher.ui.components.GlassRim
+import com.movtery.zalithlauncher.ui.components.auroraBackground
 import com.movtery.zalithlauncher.ui.theme.backgroundColor
 import com.movtery.zalithlauncher.ui.theme.cardColor
 import com.movtery.zalithlauncher.ui.theme.feativals.FestivalTitleText
@@ -189,8 +191,10 @@ fun MainScreen(
     } else backgroundColor()
 
     Surface(
-        modifier = Modifier.fillMaxSize(),
-        color = backgroundColor,
+        modifier = Modifier
+            .fillMaxSize()
+            .then(if (!isBackgroundValid) Modifier.auroraBackground() else Modifier),
+        color = if (isBackgroundValid) backgroundColor else Color.Transparent,
         contentColor = onBackgroundColor()
     ) {
         Column(
@@ -522,11 +526,11 @@ private fun SideNavItem(
 ) {
     Surface(
         onClick = { if (!selected) onClick() },
-        shape = MaterialTheme.shapes.large,
-        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
-        else Color.White.copy(alpha = 0.06f),
-        contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
-        else MaterialTheme.colorScheme.onSurface,
+        shape = androidx.compose.foundation.shape.RoundedCornerShape(26.dp),
+        color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.70f)
+        else Color.White.copy(alpha = 0.12f),
+        contentColor = Color.White,
+        border = androidx.compose.foundation.BorderStroke(1.2.dp, GlassRim),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
