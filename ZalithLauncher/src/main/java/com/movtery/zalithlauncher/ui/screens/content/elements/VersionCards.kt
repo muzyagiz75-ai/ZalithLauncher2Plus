@@ -61,7 +61,16 @@ import java.util.zip.ZipFile
  * Görsel uygulamaya gömülmez; yalnızca kullanıcının cihazına indirdiği oyun dosyasından okunur.
  */
 private object PanoramaCache {
-    private const val ENTRY = "assets/minecraft/textures/gui/title/background/panorama_0.png"
+    // Sırayla denenir: ana menü panoraması, sonra oyunun kendi blok/menü dokuları
+    private val ENTRIES = listOf(
+        "assets/minecraft/textures/gui/title/background/panorama_0.png",
+        "assets/minecraft/textures/gui/title/background/panorama_1.png",
+        "assets/minecraft/textures/gui/title/background/panorama_2.png",
+        "assets/minecraft/textures/gui/title/background/panorama_3.png",
+        "assets/minecraft/textures/block/grass_block_side.png",
+        "assets/minecraft/textures/block/dirt.png",
+        "assets/minecraft/textures/block/stone.png",
+    )
     private val cache = LruCache<String, Bitmap>(12)
     private val missing = HashSet<String>()
 
@@ -73,16 +82,18 @@ private object PanoramaCache {
 
         val bitmap = runCatching {
             ZipFile(jar).use { zip ->
-                val entry = zip.getEntry(ENTRY)
+                val entry = ENTRIES.firstNotNullOfOrNull { zip.getEntry(it) }
                 if (entry == null) {
                     null
                 } else {
                     zip.getInputStream(entry).use { input ->
-                        val options = BitmapFactory.Options().apply {
-                            inSampleSize = 2
-                            inPreferredConfig = Bitmap.Config.RGB_565
+                        val decoded = BitmapFactory.decodeStream(input)
+                        // Küçük dokular (16x16) kart boyutuna keskin şekilde büyütülür
+                        if (decoded != null && decoded.width < 128) {
+                            Bitmap.createScaledBitmap(decoded, 512, 512, false)
+                        } else {
+                            decoded
                         }
-                        BitmapFactory.decodeStream(input, null, options)
                     }
                 }
             }
