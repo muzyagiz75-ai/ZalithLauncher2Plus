@@ -169,7 +169,7 @@ object GameRecorder {
             // Kodlayıcının desteklemediği boyut/FPS'te kayıt başlamaz: desteklenene indir
             val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
             val vcaps = encoder.codecInfo
-                .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities
+                .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities!!
             var ew = w
             var eh = h
             var fps = FRAME_RATE
