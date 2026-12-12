@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -233,6 +234,7 @@ fun SimpleEditDialog(
                     .heightIn(max = maxHeight - 12.dp)
                     .wrapContentHeight(),
                 shape = MaterialTheme.shapes.extraLarge,
+                border = BorderStroke(1.2.dp, GlassRim),
                 color = cardColor(false),
                 contentColor = onCardColor(),
                 shadowElevation = 6.dp
@@ -305,6 +307,7 @@ fun SimpleEditDialog(
                     .heightIn(max = maxHeight - 12.dp)
                     .wrapContentHeight(),
                 shape = MaterialTheme.shapes.extraLarge,
+                border = BorderStroke(1.2.dp, GlassRim),
                 color = cardColor(false),
                 contentColor = onCardColor(),
                 shadowElevation = 6.dp
@@ -497,6 +500,7 @@ fun <T> SimpleListDialog(
                     .heightIn(max = maxHeight - 6.dp)
                     .wrapContentHeight(),
                 shape = MaterialTheme.shapes.extraLarge,
+                border = BorderStroke(1.2.dp, GlassRim),
                 color = cardColor(false),
                 contentColor = onCardColor(),
                 shadowElevation = 3.dp
@@ -595,6 +599,7 @@ fun ProgressDialog(
     Dialog(onDismissRequest = {}) {
         Surface(
             shape = MaterialTheme.shapes.extraLarge,
+                border = BorderStroke(1.2.dp, GlassRim),
             color = cardColor(false),
             contentColor = onCardColor(),
             shadowElevation = 6.dp

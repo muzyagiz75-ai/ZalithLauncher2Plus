@@ -18,6 +18,7 @@
 
 package com.movtery.zalithlauncher.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -739,6 +740,7 @@ fun MenuButtonLayout(
         color = color,
         contentColor = contentColor,
         enabled = enabled,
+        border = BorderStroke(1.dp, GlassRim),
         onClick = onClick
     ) {
         Row(
