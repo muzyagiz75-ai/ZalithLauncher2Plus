@@ -244,6 +244,14 @@ private class SearchScreenViewModel(
         if (searchFilter.gameVersion == null && installedVersionIds.size == 1) {
             searchFilter = searchFilter.copy(gameVersion = installedVersionIds.first())
         }
+        // Seçili sürüm varsa, onun Minecraft sürümüne uyumlu modları ara
+        if (searchFilter.gameVersion == null) {
+            val mc = com.movtery.zalithlauncher.game.version.installed.VersionsManager
+                .currentVersion.value?.getVersionInfo()?.minecraftVersion
+            if (mc != null && mc in installedVersionIds) {
+                searchFilter = searchFilter.copy(gameVersion = mc)
+            }
+        }
 
         //初始化后，执行一次搜索
         search()

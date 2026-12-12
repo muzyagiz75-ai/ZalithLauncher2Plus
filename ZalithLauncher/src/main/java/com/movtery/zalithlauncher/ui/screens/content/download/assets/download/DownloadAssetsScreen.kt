@@ -182,6 +182,14 @@ private class DownloadScreenViewModel(
                         jobs.awaitAll()
                     }
                     _versionsList = versions.mapWithVersions(classes)
+                    // Seçili oyun sürümüyle uyumlu modu otomatik göster
+                    if (selectedGameVersion == null && classes != PlatformClasses.MOD_PACK) {
+                        val mc = VersionsManager.currentVersion.value
+                            ?.getVersionInfo()?.minecraftVersion
+                        if (mc != null && _versionsList.any { it.gameVersion == mc }) {
+                            selectedGameVersion = mc
+                        }
+                    }
                     versionsResult = DownloadAssetsState.Success(_versionsList.filterInfos())
                     versionsLoading = DownloadAssetsVersionLoading.None
                 },

@@ -180,6 +180,7 @@ private fun List<VersionInfoMap>.sortedByVersionAndLoader(): List<VersionInfoMap
             versionCompare
         } else {
             when {
+                a.isAdapt != b.isAdapt -> if (a.isAdapt) -1 else 1
                 a.loader == null && b.loader == null -> 0
                 a.loader == null -> 1
                 b.loader == null -> -1
