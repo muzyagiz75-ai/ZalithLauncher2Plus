@@ -370,8 +370,8 @@ private fun LauncherTab(
     label: String,
     onClick: () -> Unit
 ) {
-    val container = if (selected) MaterialTheme.colorScheme.primary
-    else MaterialTheme.colorScheme.surfaceContainer
+    val container = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+    else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.08f)
     val content = if (selected) MaterialTheme.colorScheme.onPrimary
     else MaterialTheme.colorScheme.onSurface
 
@@ -379,7 +379,10 @@ private fun LauncherTab(
         onClick = onClick,
         shape = MaterialTheme.shapes.large,
         color = container,
-        contentColor = content
+        contentColor = content,
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp, androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+        )
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
