@@ -145,7 +145,7 @@ private fun TabMenu(
         modifier = modifier
             .fadeEdge(scrollState)
             .width(IntrinsicSize.Min)
-            .padding(start = 8.dp)
+            .padding(start = 8.dp, end = 4.dp)
             .offset { IntOffset(x = xOffset.roundToPx(), y = 0) }
             .verticalScroll(scrollState),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -162,23 +162,30 @@ private fun TabMenu(
                 )
             }
 
-            NavigationRailItem(
-                selected = settingsScreenKey == item.key,
-                onClick = {
-                    navigateTo(item.key)
-                },
-                icon = {
+            val selected = settingsScreenKey == item.key
+            androidx.compose.material3.Surface(
+                onClick = { navigateTo(item.key) },
+                shape = MaterialTheme.shapes.large,
+                color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)
+                else androidx.compose.ui.graphics.Color.White.copy(alpha = 0.06f),
+                contentColor = if (selected) MaterialTheme.colorScheme.onPrimary
+                else MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.width(150.dp)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                ) {
                     item.icon()
-                },
-                label = {
                     Text(
                         modifier = Modifier.basicMarquee(iterations = Int.MAX_VALUE),
                         text = stringResource(item.textRes),
                         maxLines = 1,
-                        style = MaterialTheme.typography.labelMedium
+                        style = MaterialTheme.typography.labelLarge
                     )
                 }
-            )
+            }
 
             Spacer(modifier = Modifier.height(8.dp))
         }
