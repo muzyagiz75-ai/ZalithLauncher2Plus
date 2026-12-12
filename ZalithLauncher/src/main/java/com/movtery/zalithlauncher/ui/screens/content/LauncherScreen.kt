@@ -113,7 +113,6 @@ import com.movtery.zalithlauncher.ui.screens.TitledNavKey
 import com.movtery.zalithlauncher.ui.screens.content.elements.AccountAvatar
 import com.movtery.zalithlauncher.ui.screens.content.elements.CommonVersionInfoLayout
 import com.movtery.zalithlauncher.ui.screens.content.elements.AboutDialog
-import com.movtery.zalithlauncher.ui.screens.content.elements.SideBar
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionCardGrid
 import com.movtery.zalithlauncher.ui.screens.content.elements.VersionIconImage
 import com.movtery.zalithlauncher.ui.screens.game.elements.PerformanceSettingsDialog
@@ -159,24 +158,6 @@ fun LauncherScreen(
         Row(
             modifier = Modifier.fillMaxSize()
         ) {
-            SideBar(
-                modifier = Modifier
-                    .padding(start = 12.dp, top = 12.dp, bottom = 12.dp),
-                isVisible = isVisible,
-                onFpsClick = {
-                    performanceSettingsState = PerformanceSettingsOperation.Fps
-                },
-                onVersionsClick = {
-                    backStackViewModel.mainScreen.removeAndNavigateTo(
-                        remove = NestedNavKey.VersionSettings::class,
-                        screenKey = NormalNavKey.VersionsManager
-                    )
-                },
-                onInfoClick = {
-                    showAboutDialog = true
-                }
-            )
-
             CompositionLocalProvider(
                 LocalUriHandler provides object : UriHandler {
                     override fun openUri(uri: String) {
@@ -187,6 +168,16 @@ fun LauncherScreen(
                 ContentMenu(
                     modifier = Modifier.weight(7f),
                     isVisible = isVisible,
+                    onFpsClick = {
+                        performanceSettingsState = PerformanceSettingsOperation.Fps
+                    },
+                    onVersionsClick = {
+                        backStackViewModel.mainScreen.removeAndNavigateTo(
+                            remove = NestedNavKey.VersionSettings::class,
+                            screenKey = NormalNavKey.VersionsManager
+                        )
+                    },
+                    onInfoClick = { showAboutDialog = true },
                     onHomePageEvent = onHomePageEvent,
                     onNavigateToStats = onNavigateToStats,
                     onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
@@ -229,6 +220,9 @@ fun LauncherScreen(
 @Composable
 private fun ContentMenu(
     isVisible: Boolean,
+    onFpsClick: () -> Unit,
+    onVersionsClick: () -> Unit,
+    onInfoClick: () -> Unit,
     onHomePageEvent: (MarkdownBlock.Button.Event) -> Unit,
     onNavigateToStats: () -> Unit,
     onNavigateToPlayTimeStats: () -> Unit = {},
@@ -277,6 +271,12 @@ private fun ContentMenu(
             }
         }
 
+        LauncherTabBar(
+            onVersionsClick = onVersionsClick,
+            onFpsClick = onFpsClick,
+            onInfoClick = onInfoClick
+        )
+
         // Sürüm kartları ızgarası kalan alanı doldurur
         VersionCardGrid(
             modifier = Modifier.weight(1f),
@@ -317,6 +317,77 @@ private fun ContentMenu(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun LauncherTabBar(
+    onVersionsClick: () -> Unit,
+    onFpsClick: () -> Unit,
+    onInfoClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            modifier = Modifier.padding(end = 8.dp),
+            text = BuildKeys.LAUNCHER_IDENTIFIER,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            maxLines = 1
+        )
+        LauncherTab(
+            selected = true,
+            icon = painterResource(R.drawable.ic_assignment_filled),
+            label = stringResource(R.string.page_title_version_manage),
+            onClick = onVersionsClick
+        )
+        LauncherTab(
+            selected = false,
+            icon = painterResource(R.drawable.ic_video_settings),
+            label = stringResource(R.string.game_menu_option_fps_settings),
+            onClick = onFpsClick
+        )
+        LauncherTab(
+            selected = false,
+            icon = painterResource(R.drawable.ic_info_outlined),
+            label = stringResource(R.string.about_launcher_title),
+            onClick = onInfoClick
+        )
+    }
+}
+
+@Composable
+private fun LauncherTab(
+    selected: Boolean,
+    icon: androidx.compose.ui.graphics.painter.Painter,
+    label: String,
+    onClick: () -> Unit
+) {
+    val container = if (selected) MaterialTheme.colorScheme.primary
+    else MaterialTheme.colorScheme.surfaceContainer
+    val content = if (selected) MaterialTheme.colorScheme.onPrimary
+    else MaterialTheme.colorScheme.onSurface
+
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.large,
+        color = container,
+        contentColor = content
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Icon(modifier = Modifier.size(18.dp), painter = icon, contentDescription = null)
+            Text(text = label, style = MaterialTheme.typography.labelLarge, maxLines = 1)
         }
     }
 }
