@@ -582,35 +582,44 @@ fun GameScreen(
         context.stopService(Intent(context, MediaProjectionForegroundService::class.java))
     }
 
-    // Step 2: consent dialog result — stopProjectionService is already in scope above.
+    // Step 2: consent dialog result.
+    // Android 14+: the mediaProjection foreground service may only start AFTER the user
+    // has granted consent, and must be running before getMediaProjection() is called.
     val requestProjection = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
         pendingStartRecording = false
-        if (result.resultCode == android.app.Activity.RESULT_OK && result.data != null) {
+        val data = result.data
+        if (result.resultCode == android.app.Activity.RESULT_OK && data != null) {
             try {
-                val projection = mediaProjectionManager
-                    .getMediaProjection(result.resultCode, result.data!!)
-                if (projection != null) {
-                    GameRecorder.start(context, projection)
-                    eventViewModel.sendToast(androidText(R.string.recorder_started), Toast.LENGTH_SHORT)
-                } else {
+                context.startForegroundService(
+                    Intent(context, MediaProjectionForegroundService::class.java)
+                )
+            } catch (e: Exception) {
+                eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)
+                return@rememberLauncherForActivityResult
+            }
+            // Give the service a moment to call startForeground()
+            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                try {
+                    val projection = mediaProjectionManager
+                        .getMediaProjection(result.resultCode, data)
+                    if (projection != null) {
+                        GameRecorder.start(context, projection)
+                        eventViewModel.sendToast(androidText(R.string.recorder_started), Toast.LENGTH_SHORT)
+                    } else {
+                        stopProjectionService()
+                        eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)
+                    }
+                } catch (e: Exception) {
+                    stopProjectionService()
                     eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)
                 }
-            } catch (e: SecurityException) {
-                eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)
-            }
-            stopProjectionService()
-        } else {
-            stopProjectionService()
+            }, 400)
         }
     }
 
-    // launchProjectionConsent references requestProjection, so it must come after it.
     fun launchProjectionConsent() {
-        context.startForegroundService(
-            Intent(context, MediaProjectionForegroundService::class.java)
-        )
         requestProjection.launch(mediaProjectionManager.createScreenCaptureIntent())
     }
 
