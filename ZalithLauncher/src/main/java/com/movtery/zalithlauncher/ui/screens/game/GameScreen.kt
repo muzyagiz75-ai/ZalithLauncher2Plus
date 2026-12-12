@@ -606,7 +606,17 @@ fun GameScreen(
                         .getMediaProjection(result.resultCode, data)
                     if (projection != null) {
                         GameRecorder.start(context, projection)
-                        eventViewModel.sendToast(androidText(R.string.recorder_started), Toast.LENGTH_SHORT)
+                        val err = GameRecorder.lastError
+                        if (err != null) {
+                            stopProjectionService()
+                            eventViewModel.sendToast(
+                                androidText(R.string.recorder_error)
+                                    .let { androidText(it, androidText(": $err")) },
+                                Toast.LENGTH_LONG
+                            )
+                        } else {
+                            eventViewModel.sendToast(androidText(R.string.recorder_started), Toast.LENGTH_SHORT)
+                        }
                     } else {
                         stopProjectionService()
                         eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)

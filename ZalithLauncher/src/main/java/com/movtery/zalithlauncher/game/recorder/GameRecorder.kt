@@ -120,12 +120,19 @@ object GameRecorder {
     @Volatile private var pendingUri:  android.net.Uri? = null
     @Volatile private var pendingFile: File?            = null
 
+    /** Başlatma başarısız olursa nedeni (arayüzde göstermek için) */
+    @Volatile var lastError: String? = null
+        private set
+    @Volatile private var activeFps = FRAME_RATE
+
     fun start(context: Context, projection: MediaProjection) {
         if (_state.value != RecordingState.IDLE) return
+        lastError = null
 
         val view = GameSurfaceRegistry.getView()
         if (view == null) {
             Log.e(TAG, "No game surface registered — cannot start recording")
+            lastError = "game surface not ready"
             return
         }
 
@@ -138,6 +145,13 @@ object GameRecorder {
             pendingFile = file
 
             mediaProjection = projection
+            // Android 14+: MediaProjection kullanılmadan önce callback kaydı gerekir
+            runCatching {
+                projection.registerCallback(
+                    object : MediaProjection.Callback() {},
+                    Handler(android.os.Looper.getMainLooper())
+                )
+            }
             appContext      = context.applicationContext
 
             muxerStarted       = false
@@ -152,14 +166,29 @@ object GameRecorder {
             val fd = context.contentResolver.openFileDescriptor(uri, "w")!!.fileDescriptor
             muxer = MediaMuxer(fd, MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
 
-            val videoFmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, w, h).apply {
+            // Kodlayıcının desteklemediği boyut/FPS'te kayıt başlamaz: desteklenene indir
+            val encoder = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC)
+            val vcaps = encoder.codecInfo
+                .getCapabilitiesForType(MediaFormat.MIMETYPE_VIDEO_AVC).videoCapabilities
+            var ew = w
+            var eh = h
+            var fps = FRAME_RATE
+            if (!vcaps.areSizeAndRateSupported(ew, eh, fps.toDouble())) fps = 30
+            while (!vcaps.areSizeAndRateSupported(ew, eh, fps.toDouble()) && ew > 320 && eh > 320) {
+                ew = (ew * 3 / 4) / 2 * 2
+                eh = (eh * 3 / 4) / 2 * 2
+            }
+            activeFps = fps
+            val bitrate = VIDEO_BIT_RATE.coerceIn(vcaps.bitrateRange.lower, vcaps.bitrateRange.upper)
+
+            val videoFmt = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, ew, eh).apply {
                 setInteger(MediaFormat.KEY_COLOR_FORMAT,
                     MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
-                setInteger(MediaFormat.KEY_BIT_RATE,    VIDEO_BIT_RATE)
-                setInteger(MediaFormat.KEY_FRAME_RATE,  FRAME_RATE)
+                setInteger(MediaFormat.KEY_BIT_RATE,    bitrate)
+                setInteger(MediaFormat.KEY_FRAME_RATE,  fps)
                 setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1)
             }
-            videoCodec = MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).also { c ->
+            videoCodec = encoder.also { c ->
                 c.configure(videoFmt, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
                 inputSurface = c.createInputSurface()
                 c.start()
@@ -192,7 +221,8 @@ object GameRecorder {
             startTimerTick()
 
         } catch (e: Exception) {
-            Log.e(TAG, "Failed to start recording: ${e.message}")
+            Log.e(TAG, "Failed to start recording", e)
+            lastError = "${e.javaClass.simpleName}: ${e.message}"
             cleanup()
             return
         }
@@ -565,7 +595,7 @@ object GameRecorder {
 
     private fun scheduleNextFrame() {
         if (!isCapturing.get() || _state.value != RecordingState.RECORDING) return
-        captureHandler?.postDelayed({ captureFrame() }, 1000L / FRAME_RATE)
+        captureHandler?.postDelayed({ captureFrame() }, 1000L / activeFps)
     }
 
     private fun captureFrame() {
@@ -607,7 +637,10 @@ object GameRecorder {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) surface.lockHardwareCanvas()
                 else surface.lockCanvas(null)
             } catch (_: Exception) { surface.lockCanvas(null) }
-            canvas.drawBitmap(bmp, 0f, 0f, null)
+            canvas.drawBitmap(
+                bmp, null,
+                android.graphics.Rect(0, 0, canvas.width, canvas.height), null
+            )
             surface.unlockCanvasAndPost(canvas)
         }.onFailure { Log.w(TAG, "drawToSurface failed: ${it.message}") }
     }
