@@ -390,10 +390,35 @@ private fun GameActionContent(
         }
         if (AllSettings.customResolutionEnabled.state) {
             item {
-                CustomResolutionInput(
+                MenuSliderLayout(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.game_menu_option_resolution_width),
+                    value = AllSettings.customResolutionWidth.state,
+                    valueRange = AllSettings.customResolutionWidth.floatRange,
+                    onValueChange = { AllSettings.customResolutionWidth.updateState(it) },
+                    onValueChangeFinished = {
+                        AllSettings.customResolutionWidth.save(it)
+                        onRefreshWindowSize()
+                    },
+                    suffix = "px",
                     color = color,
-                    contentColor = contentColor,
-                    onApply = onRefreshWindowSize
+                    contentColor = contentColor
+                )
+            }
+            item {
+                MenuSliderLayout(
+                    modifier = Modifier.fillMaxWidth(),
+                    title = stringResource(R.string.game_menu_option_resolution_height),
+                    value = AllSettings.customResolutionHeight.state,
+                    valueRange = AllSettings.customResolutionHeight.floatRange,
+                    onValueChange = { AllSettings.customResolutionHeight.updateState(it) },
+                    onValueChangeFinished = {
+                        AllSettings.customResolutionHeight.save(it)
+                        onRefreshWindowSize()
+                    },
+                    suffix = "px",
+                    color = color,
+                    contentColor = contentColor
                 )
             }
             item {

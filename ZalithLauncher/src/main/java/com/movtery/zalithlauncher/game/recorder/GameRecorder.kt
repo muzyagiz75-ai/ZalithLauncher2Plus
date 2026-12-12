@@ -59,8 +59,8 @@ import java.util.Locale
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val TAG = "GameRecorder"
-private const val FRAME_RATE = 30
-private const val VIDEO_BIT_RATE = 6_000_000
+private const val FRAME_RATE = 60
+private const val VIDEO_BIT_RATE = 12_000_000
 private const val AUDIO_SAMPLE_RATE = 48_000
 private const val AUDIO_BIT_RATE = 128_000
 private const val AUDIO_CHANNELS = 2
