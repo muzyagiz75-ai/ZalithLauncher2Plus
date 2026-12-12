@@ -178,6 +178,12 @@ fun LauncherScreen(
                         )
                     },
                     onInfoClick = { showAboutDialog = true },
+                    onOpenVersionSettings = navigateToVersions,
+                    onOpenVersionFiles = { path ->
+                        backStackViewModel.mainScreen.navigateTo(
+                            NormalNavKey.BuiltInFileManager(startPath = path)
+                        )
+                    },
                     onHomePageEvent = onHomePageEvent,
                     onNavigateToStats = onNavigateToStats,
                     onNavigateToPlayTimeStats = onNavigateToPlayTimeStats,
@@ -223,6 +229,8 @@ private fun ContentMenu(
     onFpsClick: () -> Unit,
     onVersionsClick: () -> Unit,
     onInfoClick: () -> Unit,
+    onOpenVersionSettings: (Version) -> Unit,
+    onOpenVersionFiles: (String) -> Unit,
     onHomePageEvent: (MarkdownBlock.Button.Event) -> Unit,
     onNavigateToStats: () -> Unit,
     onNavigateToPlayTimeStats: () -> Unit = {},
@@ -280,7 +288,9 @@ private fun ContentMenu(
         // Sürüm kartları ızgarası kalan alanı doldurur
         VersionCardGrid(
             modifier = Modifier.weight(1f),
-            onNavigateToStats = onNavigateToStats
+            onNavigateToStats = onNavigateToStats,
+            onOpenVersionSettings = onOpenVersionSettings,
+            onOpenVersionFiles = onOpenVersionFiles
         )
 
         // Home page content below (only shown when configured)
@@ -713,101 +723,6 @@ private fun RightMenuContent(
             account = account,
             onClick = toAccountManageScreen
         )
-
-        var showList by remember { mutableStateOf(false) }
-        var versionManagerRow by remember { mutableStateOf<LayoutCoordinates?>(null) }
-        Box(
-            modifier = Modifier.constrainAs(versionManagerLayout) {
-                start.linkTo(parent.start)
-                end.linkTo(parent.end)
-                bottom.linkTo(launchButton.top)
-            },
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .onGloballyPositioned { coordinates ->
-                            versionManagerRow = coordinates
-                        }
-                ) {
-                    VersionManagerLayout(
-                        isRefreshing = isRefreshing,
-                        version = version,
-                        modifier = Modifier
-                            .padding(8.dp)
-                            .fillMaxWidth(),
-                        swapToVersionManage = toVersionManageScreen,
-                        openListMenu = { showList = true },
-                    )
-                }
-                version?.takeIf { !isRefreshing && it.isValid() }?.let {
-                    IconButton(
-                        modifier = Modifier.padding(end = 8.dp),
-                        onClick = toVersionSettingsScreen
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_settings_filled),
-                            contentDescription = stringResource(R.string.versions_manage_settings)
-                        )
-                    }
-                }
-            }
-
-            val menuAnchor = versionManagerRow
-            val menuAnchorBounds = menuAnchor?.boundsInParent()
-            val menuAnchorX = menuAnchorBounds?.left ?: 0f
-            val menuAnchorHeight = menuAnchorBounds?.height ?: 0f
-
-            DropdownMenu(
-                expanded = showList && menuAnchor != null,
-                onDismissRequest = { showList = false },
-                modifier = Modifier.width(260.dp),
-                offset = DpOffset(
-                    x = with(LocalDensity.current) { menuAnchorX.toDp() },
-                    y = with(LocalDensity.current) { (-menuAnchorHeight).toDp() } - 8.dp
-                ),
-                shape = MaterialTheme.shapes.extraLarge
-            ) {
-                val versions by VersionsManager.versions.collectAsStateWithLifecycle()
-                versions.forEach { version0 ->
-                    DropdownMenuItem(
-                        text = {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                CommonVersionInfoLayout(
-                                    modifier = Modifier.weight(1f),
-                                    version = version0,
-                                    iconSize = 28.dp
-                                )
-                                IconButton(
-                                    onClick = {
-                                        onLaunchGame(version0)
-                                        showList = false
-                                    }
-                                ) {
-                                    Icon(
-                                        painter = painterResource(R.drawable.ic_play_arrow_filled),
-                                        contentDescription = stringResource(R.string.main_launch_game),
-                                        tint = MaterialTheme.colorScheme.primary
-                                    )
-                                }
-                            }
-                        },
-                        onClick = {
-                            if (version == version0) return@DropdownMenuItem
-                            VersionsManager.saveVersion(version0)
-                            showList = false
-                        }
-                    )
-                }
-            }
-        }
 
         launchButton(
             Modifier

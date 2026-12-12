@@ -29,11 +29,17 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,7 +146,10 @@ fun VersionCard(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenSettings: (() -> Unit)? = null,
+    onOpenFiles: (() -> Unit)? = null,
 ) {
+    var menuOpen by remember { mutableStateOf(false) }
     val jar = remember(version) { findClientJar(version) }
     val panorama by produceState<ImageBitmap?>(initialValue = null, jar) {
         value = jar?.let { file ->
@@ -191,6 +200,36 @@ fun VersionCard(
                 )
         )
 
+        if (onOpenSettings != null || onOpenFiles != null) {
+            Box(modifier = Modifier.align(Alignment.TopEnd)) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_more_vert),
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(Color(0x8C000000))
+                        .clickable { menuOpen = true }
+                        .padding(4.dp)
+                )
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (onOpenSettings != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.versions_manage_settings)) },
+                            onClick = { menuOpen = false; onOpenSettings() }
+                        )
+                    }
+                    if (onOpenFiles != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.version_card_files)) },
+                            onClick = { menuOpen = false; onOpenFiles() }
+                        )
+                    }
+                }
+            }
+        }
+
         if (loaderName != null) {
             Text(
                 text = loaderName,
@@ -237,6 +276,8 @@ fun VersionCard(
 fun VersionCardGrid(
     onNavigateToStats: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenVersionSettings: (Version) -> Unit = {},
+    onOpenVersionFiles: (String) -> Unit = {},
 ) {
     val versions by VersionsManager.versions.collectAsStateWithLifecycle()
     val current by VersionsManager.currentVersion.collectAsStateWithLifecycle()
@@ -265,6 +306,8 @@ fun VersionCardGrid(
                     version = version,
                     selected = current?.getVersionName() == version.getVersionName(),
                     onClick = { VersionsManager.saveVersion(version) },
+                    onOpenSettings = { onOpenVersionSettings(version) },
+                    onOpenFiles = { onOpenVersionFiles(version.getGameDir().absolutePath) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(120.dp)
