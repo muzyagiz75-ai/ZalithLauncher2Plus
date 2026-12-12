@@ -125,7 +125,9 @@ object GameRecorder {
         private set
     @Volatile private var activeFps = FRAME_RATE
 
-    fun start(context: Context, projection: MediaProjection) {
+    @Volatile private var hasProjection = false
+
+    fun start(context: Context, projection: MediaProjection?) {
         if (_state.value != RecordingState.IDLE) return
         lastError = null
 
@@ -145,9 +147,10 @@ object GameRecorder {
             pendingFile = file
 
             mediaProjection = projection
+            hasProjection   = projection != null
             // Android 14+: MediaProjection kullanılmadan önce callback kaydı gerekir
             runCatching {
-                projection.registerCallback(
+                projection?.registerCallback(
                     object : MediaProjection.Callback() {},
                     Handler(android.os.Looper.getMainLooper())
                 )
@@ -207,7 +210,8 @@ object GameRecorder {
                 c.start()
             }
 
-            audioRecord    = buildAudioRecord(projection)
+            audioRecord    = if (projection != null) buildAudioRecord(projection)
+                else (buildMicAudioRecord() ?: throw IllegalStateException("no audio source"))
             micAudioRecord = buildMicAudioRecord()
             _micEnabled.value = false
 
@@ -486,7 +490,7 @@ object GameRecorder {
                     if (read <= 0) continue
 
                     // Oyun sesi kapalıysa zamanlamayı bozmadan sessizlik yaz
-                    if (!AllSettings.recorderGameAudio.getValue()) {
+                    if (!hasProjection || !AllSettings.recorderGameAudio.getValue()) {
                         java.util.Arrays.fill(pcmBuf, 0, read, 0.toByte())
                     }
 

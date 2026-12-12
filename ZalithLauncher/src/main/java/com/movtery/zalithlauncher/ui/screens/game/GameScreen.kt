@@ -602,9 +602,13 @@ fun GameScreen(
             // Give the service a moment to call startForeground()
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 try {
-                    val projection = mediaProjectionManager
-                        .getMediaProjection(result.resultCode, data)
-                    if (projection != null) {
+                    // mediaProjection türünde servis başlamadıysa oyun sesi olmadan kaydet
+                    val projection = if (MediaProjectionForegroundService.projectionTyped) {
+                        runCatching {
+                            mediaProjectionManager.getMediaProjection(result.resultCode, data)
+                        }.getOrNull()
+                    } else null
+                    run {
                         GameRecorder.start(context, projection)
                         val err = GameRecorder.lastError
                         if (err != null) {
@@ -617,9 +621,6 @@ fun GameScreen(
                         } else {
                             eventViewModel.sendToast(androidText(R.string.recorder_started), Toast.LENGTH_SHORT)
                         }
-                    } else {
-                        stopProjectionService()
-                        eventViewModel.sendToast(androidText(R.string.recorder_error), Toast.LENGTH_SHORT)
                     }
                 } catch (e: Exception) {
                     stopProjectionService()

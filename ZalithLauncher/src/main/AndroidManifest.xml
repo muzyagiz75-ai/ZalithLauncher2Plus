@@ -163,7 +163,7 @@
         <service
             android:name=".game.recorder.MediaProjectionForegroundService"
             android:enabled="true"
-            android:foregroundServiceType="mediaProjection"
+            android:foregroundServiceType="mediaProjection|dataSync"
             android:exported="false" />
 
         <service

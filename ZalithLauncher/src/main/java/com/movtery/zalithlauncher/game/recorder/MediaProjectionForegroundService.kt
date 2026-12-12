@@ -35,11 +35,21 @@ import com.movtery.zalithlauncher.notification.NotificationChannelData
 class MediaProjectionForegroundService : Service() {
     companion object {
         private const val TAG = "ProjectionFGS"
+
+        /** Servis mediaProjection türüyle başlayabildiyse true (oyun sesi yakalanabilir) */
+        @Volatile
+        var projectionTyped: Boolean = false
+            private set
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
     private var started = false
+
+    override fun onDestroy() {
+        projectionTyped = false
+        super.onDestroy()
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -84,17 +94,27 @@ class MediaProjectionForegroundService : Service() {
                 startForeground(
                     NOTIFICATION_ID_RECORDING_SERVICE,
                     notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
                 )
             } else {
                 startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
             }
             started = true
+            projectionTyped = canUseMediaProjection && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
         } catch (e: Exception) {
             Log.e(TAG, "startForeground failed", e)
+            projectionTyped = false
             try {
-                // Tür izni yoksa türsüz dene; o da olmazsa servisi kapat, uygulama çökmesin
-                startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
+                // mediaProjection türü reddedildi: dataSync ile başlat (kayıt sessiz oyun sesiyle sürer)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    startForeground(
+                        NOTIFICATION_ID_RECORDING_SERVICE,
+                        notification,
+                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+                    )
+                } else {
+                    startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
+                }
                 started = true
             } catch (e2: Exception) {
                 Log.e(TAG, "startForeground fallback failed", e2)
