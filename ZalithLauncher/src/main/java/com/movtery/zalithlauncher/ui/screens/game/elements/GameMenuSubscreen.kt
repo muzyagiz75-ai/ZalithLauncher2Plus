@@ -374,6 +374,36 @@ private fun GameActionContent(
                 contentColor = contentColor,
             )
         }
+        //FPS ön ayarları: çözünürlük ölçeğini tek dokunuşla değiştirir
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.game_menu_fps_presets),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = contentColor
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        stringResource(R.string.game_menu_fps_preset_performance) to 50,
+                        stringResource(R.string.game_menu_fps_preset_balanced) to 70,
+                        stringResource(R.string.game_menu_fps_preset_quality) to 100,
+                    ).forEach { (label, ratio) ->
+                        MenuTextButton(
+                            modifier = Modifier.weight(1f),
+                            text = label,
+                            color = if (AllSettings.resolutionRatio.state == ratio) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                            } else color,
+                            contentColor = contentColor,
+                            onClick = {
+                                AllSettings.resolutionRatio.save(ratio)
+                                onRefreshWindowSize()
+                            }
+                        )
+                    }
+                }
+            }
+        }
         //özel çözünürlük
         item {
             MenuSwitchButton(
@@ -570,6 +600,31 @@ private fun ControlOverview(
                     color = color,
                     contentColor = contentColor,
                 )
+            }
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stringResource(R.string.game_menu_fps_limit_quick),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = contentColor
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf(30, 60, 90, 120).forEach { hz ->
+                            MenuTextButton(
+                                modifier = Modifier.weight(1f),
+                                text = "$hz",
+                                color = if (AllSettings.fpsLimit.state == hz) {
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
+                                } else color,
+                                contentColor = contentColor,
+                                onClick = {
+                                    AllSettings.fpsLimit.save(hz)
+                                    ZLBridge.fpsLimitSet(hz)
+                                }
+                            )
+                        }
+                    }
+                }
             }
         }
         //帧生成

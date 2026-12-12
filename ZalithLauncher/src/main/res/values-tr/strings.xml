@@ -1610,4 +1610,9 @@
     <string name="versions_overview_fps_boost_started">Performans modları kuruluyor (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix). İlerlemeyi görev menüsünden takip edebilirsin.</string>
     <string name="versions_overview_fps_boost_need_fabric">FPS Boost için Fabric sürümü gerekir</string>
     <string name="version_card_files">Sürüm dosyaları</string>
+    <string name="game_menu_fps_presets">FPS ön ayarları</string>
+    <string name="game_menu_fps_preset_performance">Performans</string>
+    <string name="game_menu_fps_preset_balanced">Dengeli</string>
+    <string name="game_menu_fps_preset_quality">Kalite</string>
+    <string name="game_menu_fps_limit_quick">FPS limiti kısayolları</string>
 </resources>

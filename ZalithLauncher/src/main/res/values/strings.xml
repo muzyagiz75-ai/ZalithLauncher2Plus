@@ -1692,4 +1692,9 @@
     <string name="versions_overview_fps_boost_started">Installing performance mods (Sodium, Lithium, FerriteCore, EntityCulling, ImmediatelyFast, ModernFix). Follow progress in the task menu.</string>
     <string name="versions_overview_fps_boost_need_fabric">FPS Boost needs a Fabric version</string>
     <string name="version_card_files">Version files</string>
+    <string name="game_menu_fps_presets">FPS presets</string>
+    <string name="game_menu_fps_preset_performance">Performance</string>
+    <string name="game_menu_fps_preset_balanced">Balanced</string>
+    <string name="game_menu_fps_preset_quality">Quality</string>
+    <string name="game_menu_fps_limit_quick">FPS limit presets</string>
 </resources>
