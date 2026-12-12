@@ -39,37 +39,67 @@ class MediaProjectionForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private var started = false
+
+    override fun onCreate() {
+        super.onCreate()
+        // Başlatıldıktan hemen sonra startForeground çağrılmazsa Android uygulamayı çökertir
+        // (ör. servis, onStartCommand'dan önce durdurulursa). Bu yüzden burada da çağrılır.
+        ensureForeground()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        ensureForeground()
+        return START_NOT_STICKY
+    }
+
+    private fun buildNotification(): Notification {
         val channel = NotificationChannelData.RECORDING_SERVICE_CHANNEL
-        val notification: Notification = NotificationCompat.Builder(this, channel.channelId)
+        return NotificationCompat.Builder(this, channel.channelId)
             .setContentTitle(getString(R.string.recorder_notification_title))
             .setContentText(getString(R.string.recorder_notification_text))
             .setSmallIcon(R.mipmap.ic_launcher)
             .setOngoing(true)
             .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
+    }
+
+    private fun ensureForeground() {
+        if (started) return
+        val notification = buildNotification()
 
         val canUseMediaProjection = checkSelfPermission(
             Manifest.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION
         ) == PackageManager.PERMISSION_GRANTED
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canUseMediaProjection) {
-            startForeground(
-                NOTIFICATION_ID_RECORDING_SERVICE,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
-            )
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Log.w(TAG, "FOREGROUND_SERVICE_MEDIA_PROJECTION not granted, starting without type")
-            startForeground(
-                NOTIFICATION_ID_RECORDING_SERVICE,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE
-            )
-        } else {
-            startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && canUseMediaProjection) {
+                startForeground(
+                    NOTIFICATION_ID_RECORDING_SERVICE,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION
+                )
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                Log.w(TAG, "FOREGROUND_SERVICE_MEDIA_PROJECTION not granted, starting without type")
+                startForeground(
+                    NOTIFICATION_ID_RECORDING_SERVICE,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_NONE
+                )
+            } else {
+                startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
+            }
+            started = true
+        } catch (e: Exception) {
+            Log.e(TAG, "startForeground failed", e)
+            try {
+                // Tür izni yoksa türsüz dene; o da olmazsa servisi kapat, uygulama çökmesin
+                startForeground(NOTIFICATION_ID_RECORDING_SERVICE, notification)
+                started = true
+            } catch (e2: Exception) {
+                Log.e(TAG, "startForeground fallback failed", e2)
+                stopSelf()
+            }
         }
-
-        return START_NOT_STICKY
     }
 }
