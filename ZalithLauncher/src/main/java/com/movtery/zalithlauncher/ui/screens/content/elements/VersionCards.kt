@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -44,6 +45,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -165,17 +172,26 @@ fun VersionCard(
     val colors = remember(mcVersion) { themeColors(mcVersion) }
 
     val shape = RoundedCornerShape(16.dp)
-    val borderStroke = if (selected) {
-        BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-    } else {
-        BorderStroke(1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim)
-    }
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.96f else if (selected) 1.02f else 1f,
+        animationSpec = tween(150),
+        label = "cardScale"
+    )
+    val accent by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
+        animationSpec = tween(250),
+        label = "cardAccent"
+    )
 
     Box(
         modifier = modifier
+            .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(shape)
-            .border(borderStroke, shape)
-            .clickable(onClick = onClick)
+            .border(BorderStroke(1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim), shape)
+            .border(BorderStroke(2.dp, accent), shape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
     ) {
         Box(
             modifier = Modifier
@@ -233,6 +249,17 @@ fun VersionCard(
                     }
                 }
             }
+        }
+
+        if (selected) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(10.dp)
+                    .size(10.dp)
+                    .clip(RoundedCornerShape(99.dp))
+                    .background(MaterialTheme.colorScheme.primary)
+            )
         }
 
         if (loaderName != null) {
@@ -325,7 +352,8 @@ fun VersionCardGrid(
                         .fillMaxWidth()
                         .height(120.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                        .background(com.movtery.zalithlauncher.ui.components.GlassFill)
+                        .border(1.2.dp, com.movtery.zalithlauncher.ui.components.GlassRim, RoundedCornerShape(16.dp))
                         .clickable(onClick = onNavigateToStats)
                         .padding(12.dp),
                     contentAlignment = Alignment.BottomStart
