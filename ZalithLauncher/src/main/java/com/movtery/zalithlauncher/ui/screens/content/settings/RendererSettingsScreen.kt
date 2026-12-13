@@ -440,6 +440,22 @@ fun RendererSettingsScreen(
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,
+                        unit = AllSettings.thermalGuard,
+                        title = stringResource(R.string.settings_renderer_thermal_guard_title),
+                        summary = stringResource(R.string.settings_renderer_thermal_guard_summary)
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.mobileJvmTuning,
+                        title = stringResource(R.string.settings_renderer_mobile_jvm_title),
+                        summary = stringResource(R.string.settings_renderer_mobile_jvm_summary)
+                    )
+
+                    SwitchSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
                         unit = AllSettings.bigCoreAffinity,
                         title = stringResource(R.string.settings_renderer_force_big_core_title),
                         summary = stringResource(R.string.settings_renderer_force_big_core_summary)

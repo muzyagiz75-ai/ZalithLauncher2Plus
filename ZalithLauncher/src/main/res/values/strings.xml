@@ -1699,4 +1699,10 @@
     <string name="game_menu_fps_limit_quick">FPS limit presets</string>
     <string name="settings_renderer_fsr_title">FSR upscaling (experimental)</string>
     <string name="settings_renderer_fsr_summary">0 = off. 1-4: the game renders at lower resolution (1.3x / 1.5x / 1.7x / 2x) and is sharpened to full size, which raises FPS. Applies on next game launch. If the screen goes black or the game crashes, set it back to 0.</string>
+    <string name="settings_renderer_thermal_guard_title">Thermal guard</string>
+    <string name="settings_renderer_thermal_guard_summary">When the phone starts overheating and Android throttles it, the FPS limit is lowered to 30 automatically and restored when it cools down. Android 10 and up.</string>
+    <string name="settings_renderer_mobile_jvm_title">Mobile JVM tuning</string>
+    <string name="settings_renderer_mobile_jvm_summary">Garbage collector settings for phones: shorter GC pauses and fewer GC threads so they do not compete with rendering. Applies on next launch. Turn off if the game fails to start.</string>
+    <string name="thermal_guard_hot">Phone is hot: FPS limited to 30</string>
+    <string name="thermal_guard_cool">Phone cooled down: FPS limit restored</string>
 </resources>

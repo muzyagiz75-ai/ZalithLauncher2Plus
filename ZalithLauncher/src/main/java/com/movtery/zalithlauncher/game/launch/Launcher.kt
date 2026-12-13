@@ -289,6 +289,34 @@ abstract class Launcher(
 
         // Some phones are not using the right number of cores, fix that
         args.add("-XX:ActiveProcessorCount=${java.lang.Runtime.getRuntime().availableProcessors()}")
+
+        if (AllSettings.mobileJvmTuning.getValue()) {
+            addMobileTuning(args)
+        }
+    }
+
+    /**
+     * Telefon için JVM ayarları. Tanınmayan seçenekler JVM'i çökertmesin diye
+     * IgnoreUnrecognizedVMOptions eklenir. Kullanıcı kendi GC seçtiyse ona dokunulmaz.
+     */
+    private fun addMobileTuning(args: MutableList<String>) {
+        val cores = java.lang.Runtime.getRuntime().availableProcessors().coerceAtLeast(1)
+        args.add("-XX:+IgnoreUnrecognizedVMOptions")
+        val userPickedGc = args.any {
+            it.startsWith("-XX:+UseG1GC") || it.startsWith("-XX:+UseZGC") ||
+                it.startsWith("-XX:+UseShenandoahGC") || it.startsWith("-XX:+UseParallelGC") ||
+                it.startsWith("-XX:+UseSerialGC")
+        }
+        if (!userPickedGc) {
+            args.add("-XX:+UseG1GC")
+            args.add("-XX:MaxGCPauseMillis=40")
+            // GC iş parçacıkları oyunun çizim iş parçacığıyla çekirdek kapışmasın
+            args.add("-XX:ParallelGCThreads=${(cores / 2).coerceIn(1, 4)}")
+            args.add("-XX:ConcGCThreads=${(cores / 4).coerceIn(1, 2)}")
+        }
+        args.add("-XX:-UsePerfData")
+        args.add("-XX:+DisableExplicitGC")
+        args.add("-XX:SoftRefLRUPolicyMSPerMB=50")
     }
 
     protected fun MutableList<String>.purgeArg(argStart: String) {

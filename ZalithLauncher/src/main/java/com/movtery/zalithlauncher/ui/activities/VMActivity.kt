@@ -430,6 +430,9 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         if (!logFile.exists() && !logFile.createNewFile()) throw IOException("Failed to create a new log file")
         LoggerBridge.start(logFile.absolutePath)
 
+        //Isı Koruması: telefon ısınınca FPS limiti otomatik düşer, soğuyunca eski haline döner
+        setupThermalGuard()
+
         //FSR (deneysel): ayar açıksa yerel kütüphane yüklenir; çizim her karede yükseltilir
         AllSettings.fsrPreset.getValue().takeIf { it > 0 }?.let { preset ->
             runCatching { com.movtery.zalithlauncher.bridge.ZLBridge.fsrInit(preset) }
@@ -597,7 +600,45 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         return IntSize(windowWidth, windowHeight)
     }
 
+    private var thermalListener: android.os.PowerManager.OnThermalStatusChangedListener? = null
+    private var thermalThrottled = false
+
+    private fun setupThermalGuard() {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) return
+        if (!AllSettings.thermalGuard.getValue()) return
+        val pm = getSystemService(POWER_SERVICE) as? android.os.PowerManager ?: return
+        val listener = android.os.PowerManager.OnThermalStatusChangedListener { status ->
+            val hot = status >= android.os.PowerManager.THERMAL_STATUS_MODERATE
+            if (hot == thermalThrottled) return@OnThermalStatusChangedListener
+            thermalThrottled = hot
+            runCatching {
+                if (hot) {
+                    com.movtery.zalithlauncher.bridge.ZLBridge.fpsLimitSet(30)
+                } else {
+                    val limit = if (AllSettings.fpsLimitEnabled.getValue()) AllSettings.fpsLimit.getValue() else 0
+                    com.movtery.zalithlauncher.bridge.ZLBridge.fpsLimitSet(limit)
+                }
+            }
+            runOnUiThread {
+                android.widget.Toast.makeText(
+                    this,
+                    if (hot) R.string.thermal_guard_hot else R.string.thermal_guard_cool,
+                    android.widget.Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+        thermalListener = listener
+        runCatching { pm.addThermalStatusListener(mainExecutor, listener) }
+    }
+
     override fun onDestroy() {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+            thermalListener?.let { l ->
+                runCatching {
+                    (getSystemService(POWER_SERVICE) as? android.os.PowerManager)?.removeThermalStatusListener(l)
+                }
+            }
+        }
         GameSurfaceRegistry.unregister()
         stopAllService()
         withHandler { onDestroy() }

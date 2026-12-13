@@ -156,6 +156,12 @@ object AllSettings : SettingsRegistry() {
      */
     val bigCoreAffinity = boolSetting("bigCoreAffinity", false)
 
+    /** Telefon ısınıp kısıtlanmaya başlayınca FPS limitini otomatik düşürür (Android 10+) */
+    val thermalGuard = boolSetting("thermalGuard", true)
+
+    /** Düşük çekirdekli mobil cihazlar için JVM çöp toplayıcı (GC) ayarları */
+    val mobileJvmTuning = boolSetting("mobileJvmTuning", false)
+
     /**
      * 启用着色器日志输出
      */
