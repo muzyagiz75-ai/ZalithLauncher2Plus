@@ -614,8 +614,7 @@ fun GameScreen(
                         if (err != null) {
                             stopProjectionService()
                             eventViewModel.sendToast(
-                                androidText(R.string.recorder_error)
-                                    .let { androidText(it, androidText(": $err")) },
+                                androidText("${context.getString(R.string.recorder_error)}: $err"),
                                 Toast.LENGTH_LONG
                             )
                         } else {
