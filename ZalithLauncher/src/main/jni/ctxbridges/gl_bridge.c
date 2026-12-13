@@ -10,6 +10,8 @@
 #include <environ/environ.h>
 #include <unistd.h>
 #include <framegen/fps_limit.h>
+
+extern void (*g_fsr_apply_fn)(void);
 #include "gl_bridge.h"
 #include "egl_loader.h"
 
@@ -235,6 +237,7 @@ void gl_swap_buffers() {
 
     if (currentBundle->surface != NULL)
     {
+        if (g_fsr_apply_fn != NULL) g_fsr_apply_fn();
         if (!eglSwapBuffers_p(g_EglDisplay, currentBundle->surface) && eglGetError_p() == EGL_BAD_SURFACE)
         {
             eglMakeCurrent_p(g_EglDisplay, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);

@@ -119,19 +119,37 @@ JNIEXPORT jint JNICALL Java_com_movtery_zalithlauncher_bridge_ZLBridge_chdir(JNI
 	return retval;
 }
 
+/* FSR: gl_bridge.c her karede, yüklüyse bunu çağırır (eglSwapBuffers'tan hemen önce). */
+void (*g_fsr_apply_fn)(void) = NULL;
+static void (*g_fsr_set_quality_fn)(int) = NULL;
+
 JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_bridge_ZLBridge_fsrInit(JNIEnv *env, jclass clazz, jint qualityPreset) {
-	void (*fsr_init_fn)(int) = dlsym(RTLD_DEFAULT, "fsr_init");
-	if (fsr_init_fn) {
-		fsr_init_fn((int)qualityPreset);
+	if (g_fsr_apply_fn == NULL) {
+		/* RTLD_LOCAL: kütüphanenin dışa aktardığı gl* sarmalayıcıları tüm sürece yayılmasın */
+		void *handle = dlopen("libzl_fsr.so", RTLD_NOW | RTLD_LOCAL);
+		if (handle == NULL) {
+			LOG_TO_E("FSR: libzl_fsr.so could not be loaded: %s", dlerror());
+			return;
+		}
+		g_fsr_set_quality_fn = (void (*)(int)) dlsym(handle, "fsr_set_quality");
+		void (*apply_fn)(void) = (void (*)(void)) dlsym(handle, "fsr_apply");
+		if (apply_fn == NULL || g_fsr_set_quality_fn == NULL) {
+			LOG_TO_E("FSR: fsr symbols not found");
+			return;
+		}
+		/* fsr_init'i burada çağırmıyoruz: EGL bağlamı yokken çağrılırsa FSR kalıcı olarak
+		   devre dışı kalıyor. fsr_apply ilk karede kendini başlatır. */
+		g_fsr_set_quality_fn((int) qualityPreset);
+		g_fsr_apply_fn = apply_fn;
+		LOG_TO_E("FSR: enabled, preset %d", (int) qualityPreset);
 	} else {
-		LOG_TO_E("FSR: fsr_init not found");
+		g_fsr_set_quality_fn((int) qualityPreset);
 	}
 }
 
 JNIEXPORT void JNICALL Java_com_movtery_zalithlauncher_bridge_ZLBridge_fsrSetQuality(JNIEnv *env, jclass clazz, jint qualityPreset) {
-	void (*fsr_set_quality_fn)(int) = dlsym(RTLD_DEFAULT, "fsr_set_quality");
-	if (fsr_set_quality_fn) {
-		fsr_set_quality_fn((int)qualityPreset);
+	if (g_fsr_set_quality_fn) {
+		g_fsr_set_quality_fn((int)qualityPreset);
 	}
 }
 

@@ -1615,4 +1615,6 @@
     <string name="game_menu_fps_preset_balanced">Dengeli</string>
     <string name="game_menu_fps_preset_quality">Kalite</string>
     <string name="game_menu_fps_limit_quick">FPS limiti kısayolları</string>
+    <string name="settings_renderer_fsr_title">FSR yükseltme (deneysel)</string>
+    <string name="settings_renderer_fsr_summary">0 = kapalı. 1-4: oyun daha düşük çözünürlükte çizilir (1.3x / 1.5x / 1.7x / 2x) ve tam boyuta keskinleştirilerek büyütülür, FPS artar. Oyun yeniden başlatılınca geçerli olur. Ekran kararırsa ya da oyun çökerse 0 yap.</string>
 </resources>

@@ -418,6 +418,17 @@ fun RendererSettingsScreen(
                         summary = stringResource(R.string.settings_renderer_vsync_in_zink_summary)
                     )
 
+                    IntSliderSettingsCard(
+                        modifier = Modifier.fillMaxWidth(),
+                        position = CardPosition.Middle,
+                        unit = AllSettings.fsrPreset,
+                        title = stringResource(R.string.settings_renderer_fsr_title),
+                        summary = stringResource(R.string.settings_renderer_fsr_summary),
+                        valueRange = AllSettings.fsrPreset.floatRange,
+                        suffix = "",
+                        fineTuningControl = false
+                    )
+
                     SwitchSettingsCard(
                         modifier = Modifier.fillMaxWidth(),
                         position = CardPosition.Middle,

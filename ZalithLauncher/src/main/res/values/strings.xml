@@ -1697,4 +1697,6 @@
     <string name="game_menu_fps_preset_balanced">Balanced</string>
     <string name="game_menu_fps_preset_quality">Quality</string>
     <string name="game_menu_fps_limit_quick">FPS limit presets</string>
+    <string name="settings_renderer_fsr_title">FSR upscaling (experimental)</string>
+    <string name="settings_renderer_fsr_summary">0 = off. 1-4: the game renders at lower resolution (1.3x / 1.5x / 1.7x / 2x) and is sharpened to full size, which raises FPS. Applies on next game launch. If the screen goes black or the game crashes, set it back to 0.</string>
 </resources>

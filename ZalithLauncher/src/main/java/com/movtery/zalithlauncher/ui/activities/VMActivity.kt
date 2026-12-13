@@ -430,6 +430,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
         if (!logFile.exists() && !logFile.createNewFile()) throw IOException("Failed to create a new log file")
         LoggerBridge.start(logFile.absolutePath)
 
+        //FSR (deneysel): ayar açıksa yerel kütüphane yüklenir; çizim her karede yükseltilir
+        AllSettings.fsrPreset.getValue().takeIf { it > 0 }?.let { preset ->
+            runCatching { com.movtery.zalithlauncher.bridge.ZLBridge.fsrInit(preset) }
+        }
+
         //错误信息展示
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

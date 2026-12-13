@@ -133,6 +133,9 @@ object AllSettings : SettingsRegistry() {
      */
     val frameGeneration = boolSetting("frameGeneration", false)
 
+    /** FSR yükseltme: 0 = kapalı, 1..4 = kalite → performans (oyun yeniden başlatılınca geçerli) */
+    val fsrPreset = intSetting("fsrPreset", 0, 0..4)
+
     /**
      * 帧生成倍率（2x - 4x）
      */
