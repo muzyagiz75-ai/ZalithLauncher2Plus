@@ -1623,4 +1623,7 @@
     <string name="settings_renderer_mobile_jvm_summary">Telefonlar için çöp toplayıcı ayarları: daha kısa GC duraklamaları ve çizimle çekirdek kapışmayan az GC iş parçacığı. Sonraki açılışta geçerli. Oyun açılmazsa kapat.</string>
     <string name="thermal_guard_hot">Telefon ısındı: FPS 30 değerine düşürüldü</string>
     <string name="thermal_guard_cool">Telefon soğudu: FPS limiti geri yüklendi</string>
+    <string name="versions_overview_optimize_options">Oyun ayarlarını optimize et</string>
+    <string name="versions_overview_optimize_options_done">FPS dostu oyun ayarları uygulandı (görüş mesafesi 8, minimum parçacık, hızlı grafik, bulut ve gölge yok). Yedek: options.txt.mahir.bak. Oyunu yeniden başlat.</string>
+    <string name="versions_overview_optimize_options_failed">Oyun ayar dosyası yazılamadı</string>
 </resources>

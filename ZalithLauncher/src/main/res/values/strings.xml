@@ -1705,4 +1705,7 @@
     <string name="settings_renderer_mobile_jvm_summary">Garbage collector settings for phones: shorter GC pauses and fewer GC threads so they do not compete with rendering. Applies on next launch. Turn off if the game fails to start.</string>
     <string name="thermal_guard_hot">Phone is hot: FPS limited to 30</string>
     <string name="thermal_guard_cool">Phone cooled down: FPS limit restored</string>
+    <string name="versions_overview_optimize_options">Optimize game options</string>
+    <string name="versions_overview_optimize_options_done">FPS-friendly game options applied (render distance 8, minimal particles, fast graphics, no clouds or shadows). Backup: options.txt.mahir.bak. Restart the game.</string>
+    <string name="versions_overview_optimize_options_failed">Could not write the game options file</string>
 </resources>

@@ -23,6 +23,7 @@ import android.widget.Toast
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.movtery.zalithlauncher.game.download.assets.FpsBoost
+import com.movtery.zalithlauncher.game.download.assets.OptimizedOptions
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -194,6 +195,18 @@ fun VersionOverViewScreen(
                             coroutineScope.launch(Dispatchers.IO) {
                                 FpsBoost.install(context, version, submitError)
                             }
+                        }
+                    },
+                    onOptimizeOptions = {
+                        coroutineScope.launch(Dispatchers.IO) {
+                            val ok = runCatching { OptimizedOptions.apply(version.getGameDir()) }.isSuccess
+                            eventViewModel.sendToast(
+                                androidText(
+                                    if (ok) R.string.versions_overview_optimize_options_done
+                                    else R.string.versions_overview_optimize_options_failed
+                                ),
+                                Toast.LENGTH_LONG
+                            )
                         }
                     },
                     accessFolder = { path ->
@@ -399,6 +412,7 @@ private fun VersionManagementLayout(
 private fun VersionQuickActions(
     modifier: Modifier = Modifier,
     onFpsBoost: () -> Unit = {},
+    onOptimizeOptions: () -> Unit = {},
     accessFolder: (folderName: String) -> Unit = {}
 ) {
     VersionChunkBackground(
@@ -425,6 +439,14 @@ private fun VersionQuickActions(
                 ) {
                     Text(
                         text = stringResource(R.string.versions_overview_fps_boost)
+                    )
+                }
+                OutlinedButton(
+                    modifier = Modifier.padding(end = 12.dp),
+                    onClick = onOptimizeOptions
+                ) {
+                    Text(
+                        text = stringResource(R.string.versions_overview_optimize_options)
                     )
                 }
                 OutlinedButton(
