@@ -476,20 +476,6 @@ private fun GameActionContent(
                 contentColor = contentColor
             )
         }
-        //kayıt sırasında tuş görünürlüğü
-        item {
-            MenuSliderLayout(
-                modifier = Modifier.fillMaxWidth(),
-                title = stringResource(R.string.game_menu_option_recording_controls_opacity),
-                value = AllSettings.recordingControlsOpacity.state,
-                valueRange = AllSettings.recordingControlsOpacity.floatRange,
-                onValueChange = { AllSettings.recordingControlsOpacity.updateState(it) },
-                onValueChangeFinished = { AllSettings.recordingControlsOpacity.save(it) },
-                suffix = "%",
-                color = color,
-                contentColor = contentColor
-            )
-        }
     }
 }
 

@@ -1615,5 +1615,4 @@
     <string name="game_menu_fps_preset_balanced">Dengeli</string>
     <string name="game_menu_fps_preset_quality">Kalite</string>
     <string name="game_menu_fps_limit_quick">FPS limiti kısayolları</string>
-    <string name="game_menu_option_recording_controls_opacity">Kayıt sırasında tuş görünürlüğü</string>
 </resources>

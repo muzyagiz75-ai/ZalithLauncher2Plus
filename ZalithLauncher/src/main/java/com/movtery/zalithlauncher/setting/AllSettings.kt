@@ -602,9 +602,6 @@ object AllSettings : SettingsRegistry() {
      */
     val controlsOpacity = intSetting("controlsOpacity", 100, 0..100)
 
-    /** Kayıt sırasında dokunmatik tuşların görünürlüğü (%) */
-    val recordingControlsOpacity = intSetting("recordingControlsOpacity", 100, 0..100)
-
     /**
      * 控制布局编辑器：是否开启控件吸附功能
      */
