@@ -400,6 +400,11 @@ class VMActivity : BaseAppCompatActivity(), SurfaceTextureListener, SurfaceHolde
                         allocatedRamMb = AllSettings.ramAllocation.getValue() ?: 0,
                         renderer = AllSettings.renderer.getValue()
                     )
+                    // Çöken JVM aynı süreçte yeniden başlatılamaz: oyun sürecini kapat ki
+                    // bir sonraki girişte oyun temiz bir süreçte açılsın.
+                    android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
+                        android.os.Process.killProcess(android.os.Process.myPid())
+                    }, 600)
                 } else {
                     //重启启动器
                     ProcessPhoenix.triggerRebirth(this@VMActivity)
