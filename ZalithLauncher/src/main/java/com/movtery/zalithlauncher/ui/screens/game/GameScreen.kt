@@ -698,7 +698,14 @@ fun GameScreen(
                 observedLayout = viewModel.observableLayout,
                 eventHandler = viewModel.eventHandler,
                 checkOccupiedPointers = { viewModel.occupiedPointers.contains(it) },
-                opacity = (AllSettings.controlsOpacity.state.toFloat() / 100f).coerceIn(0f, 1f),
+                opacity = (
+                    (if (recordingState != RecordingState.IDLE) {
+                        minOf(
+                            AllSettings.controlsOpacity.state,
+                            AllSettings.recordingControlsOpacity.state
+                        )
+                    } else AllSettings.controlsOpacity.state).toFloat() / 100f
+                ).coerceIn(0f, 1f),
                 markPointerAsMoveOnly = { viewModel.moveOnlyPointers.add(it) },
                 onOccupiedPointer = { viewModel.occupiedPointers.add(it) },
                 onReleasePointer = { viewModel.occupiedPointers.remove(it) },

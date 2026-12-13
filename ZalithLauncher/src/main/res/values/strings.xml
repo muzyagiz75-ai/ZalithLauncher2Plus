@@ -1697,4 +1697,5 @@
     <string name="game_menu_fps_preset_balanced">Balanced</string>
     <string name="game_menu_fps_preset_quality">Quality</string>
     <string name="game_menu_fps_limit_quick">FPS limit presets</string>
+    <string name="game_menu_option_recording_controls_opacity">Controls visibility while recording</string>
 </resources>
