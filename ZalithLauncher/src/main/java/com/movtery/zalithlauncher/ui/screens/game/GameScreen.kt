@@ -603,11 +603,11 @@ fun GameScreen(
             android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({
                 try {
                     // mediaProjection türünde servis başlamadıysa oyun sesi olmadan kaydet
-                    val projection = if (MediaProjectionForegroundService.projectionTyped) {
-                        runCatching {
-                            mediaProjectionManager.getMediaProjection(result.resultCode, data)
-                        }.getOrNull()
-                    } else null
+                    // (Servis başka süreçte çalıştığı için durumu paylaşılan değişkenle okuyamayız;
+                    // izin yoksa getMediaProjection hata verir ve kayıt oyun sesi olmadan sürer.)
+                    val projection = runCatching {
+                        mediaProjectionManager.getMediaProjection(result.resultCode, data)
+                    }.getOrNull()
                     run {
                         GameRecorder.start(context, projection)
                         val err = GameRecorder.lastError
