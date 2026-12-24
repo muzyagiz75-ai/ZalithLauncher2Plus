@@ -61,10 +61,10 @@ android {
 
     defaultConfig {
         applicationId = zalithPackageName
-        applicationIdSuffix = ".v2"
+        applicationIdSuffix = ".mahir"
         minSdk = 26
         targetSdk = 34
-        versionCode = launcherVersionCode
+        versionCode = launcherVersionCode + (System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 0)
         versionName = launcherVersionName
         manifestPlaceholders["launcher_name"] = launcherAPPName
     }
